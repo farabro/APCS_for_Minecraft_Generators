@@ -1,0 +1,153 @@
+_G.modules.remote = {}
+_G.tags.remote = {}
+
+function _G.modules.remote.send(address, message, encrypt, network_card_addr)
+	encrypt = encrypt or true
+	local IsDataEncrypted = false
+	if _G.config.remote.encrypting and encrypt and _G.config.remote.AES_keys[address] then
+		local iv = _G.tags.remote.data_card.random(16)
+		message = iv .. _G.tags.remote.data_card.encrypt(message, _G.config.remote.AES_keys[address], iv)
+		IsDataEncrypted = true
+	end
+	
+	if network_card_addr then
+		local hand = _G.tags.networking.addrs[network_card_addr]
+		if not hand then return end
+		if _G.drivers.networking[hand[1]].isTunnel then -- If networking card is Tunnel
+			_G.drivers.networking[hand[1]].send(hand[2], message)
+		elseif not _G.config.remote.accept_unencrypted_data_from_wireless_cards then -- If we CAN'T send unecrypted data from wireless networking cards
+			if _G.drivers.networking[hand[1]].mbWirelessIndividual then -- If network card may be Wireless and may be Wired
+				if not _G.drivers.networking[hand[1]].data[hand[2]].isWireless then -- Is networking card wired?
+					_G.drivers.networking[hand[1]].send(hand[2], address, _G.config.remote.controller_port, message)
+				end
+			else
+				if not _G.drivers.networking[hand[1]].isWireless then -- Is networking card wired?
+					_G.drivers.networking[hand[1]].send(hand[2], address, _G.config.remote.controller_port, message)
+				end
+			end
+		else -- If we cand send unecrypted data from any networking card
+			_G.drivers.networking[hand[1]].send(hand[2], address, _G.config.remote.controller_port, message)
+		end
+	else
+		for networking_driver in pairs(_G.drivers.networking) do
+			if _G.tags.networking[networking_driver].elements.n > 0 then
+				if _G.drivers.networking[networking_driver].isTunnel then -- If networking card is Tunnel
+					for element = 1, _G.tags.networking[networking_driver].elements.n do
+						_G.drivers.networking[networking_driver].send(element, message)
+					end
+				elseif not _G.config.remote.accept_unencrypted_data_from_wireless_cards then -- If we CAN'T send unecrypted data from wireless networking cards
+					if _G.drivers.networking[networking_driver].mbWirelessIndividual then -- If network card may be Wireless and may be Wired
+						for element = 1, _G.tags.networking[networking_driver].elements.n do
+							
+							-- TODO: This stuff must be one with another stuff
+							if _G.drivers.networking[networking_driver].data[element].isWireless then -- If network card is Wireless
+								if IsDataEncrypted then -- If data is Encrypted
+									_G.drivers.networking[networking_driver].send(element, address, _G.config.remote.controller_port, message)
+								end
+							else -- If network card is Wired
+								_G.drivers.networking[networking_driver].send(element, address, _G.config.remote.controller_port, message)
+							end
+						end
+					else
+						
+						-- TODO: This stuff must be one with another stuff
+						if _G.drivers.networking[networking_driver].isWireless then -- If network card is Wireless
+							if IsDataEncrypted then -- If data is Encrypted
+								for element = 1, _G.tags.networking[networking_driver].elements.n do
+									_G.drivers.networking[networking_driver].send(element, address, _G.config.remote.controller_port, message)
+								end
+							end
+						else -- If network card is Wired
+							for element = 1, _G.tags.networking[networking_driver].elements.n do
+								_G.drivers.networking[networking_driver].send(element, address, _G.config.remote.controller_port, message)
+							end
+						end
+					end
+				else -- If we can send unecrypted data from any networking cards
+					for element = 1, _G.tags.networking[networking_driver].elements.n do
+						_G.drivers.networking[networking_driver].send(element, address, _G.config.remote.controller_port, message)
+					end
+				end
+			end
+		end
+	end
+end
+
+function _G.modules.remote.process_message(event)
+	local ok, result = pcall(function(event)
+		local message
+		
+		local ok, message = pcall(function()
+			if _G.config.remote.encrypting and _G.config.remote.AES_keys[event[3]] then
+				local iv = string.sub(event[6], 1, 16)
+				message = string.sub(event[6], 17)
+				message = _G.tags.remote.data_card.decrypt(message, _G.config.remote.AES_keys[event[3]], iv)
+			else
+				message = event[6]
+			end
+			
+			return message
+		end)
+		if not ok then
+			_G.modules.remote.send(event[3], "Err E-201", false, event[2])
+			log.buffer.add({5, "E-201; addr: " .. event[3]})
+			return
+		end
+		
+		local message_gmatch = string.gmatch(message, "%S+")
+		
+		local commands = {}
+		for command in message_gmatch do
+			table.insert(commands, command)
+		end
+		
+		if commands[1] == "get_data" then
+			error("HELP")
+		elseif commands[1] == "set_state" then
+			_G.set_state(commands[2], event[3], _G.config.remote.unauthorized_mashines_can.set_state, _G.config.remote.unauthorized_mashines_can.reset_state, _G.config.remote.authorized_mashines)
+		end
+	end, event)
+end
+
+function _G.modules.remote.init()
+	_G.config.remote.authorized_mashines = _G.set_value_for_every_element(_G.config.remote.authorized_mashines, true)
+	
+	if _G.config.remote.encrypting then
+		local data
+		
+		for addr in component.list("data") do
+			data = component.proxy(addr)
+			if data.encrypt then
+				_G.tags.remote.data_card = data
+				log.buffer.add({1, "Data Card: " .. addr})
+				break
+			end
+		end
+		assert(_G.tags.remote.data_card, {"ERR E-110: Data Card hasn't been searched, but encrypting is enabled", 110})
+		
+		for addr in pairs(_G.config.remote.AES_keys) do
+			_G.config.remote.AES_keys[addr] = _G.tags.remote.data_card.decode64(_G.config.remote.AES_keys[addr])
+			assert(#_G.config.remote.AES_keys[addr] == 16, {"Err E-112:\n  addr: " .. addr, 112})
+		end
+	end
+	
+	local function inspect_port(port)
+		assert(port > 0 and port < 65536, {"ERR E-111: Unvalid Port", 111})
+	end
+	
+	inspect_port(_G.config.remote.control_port)
+	inspect_port(_G.config.remote.controller_port)
+	
+	for networking_driver in pairs(_G.drivers.networking) do
+		if not _G.drivers.networking[networking_driver].isTunnel and _G.tags.networking[networking_driver].elements.n > 0 then
+			for element = 1, _G.tags.networking[networking_driver].elements.n do
+				log.buffer.add({
+					1,
+					"Opening port " .. tostring(_G.config.remote.control_port)
+						.. " for networking card " .. _G.tags.networking[networking_driver].elements[element].address
+				})
+				_G.drivers.networking[networking_driver].open(element, _G.config.remote.control_port)
+			end
+		end
+	end
+end
