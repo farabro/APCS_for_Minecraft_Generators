@@ -16,21 +16,19 @@ function _G.stop_all_gens()
 	for gen_driver in pairs(_G.drivers.gen) do
 		local elements_count = #_G.tags.gen[gen_driver].elements
 		for gen_index = 1, elements_count do
-			_G.drivers.gen[gen_driver].set_throttle(gen_index, 0)
-			_G.drivers.gen[gen_driver].stop(gen_index)
-			_G.tags.gen[gen_driver].data[gen_index].state = "S"
+			stop_gen(gen_driver, gen_index)
 		end
 	end
 	log.buffer.add({2, "Stop signal has been sended to all gens"})
 end
 
 function _G.stop_gen(gen_driver, gen_index) 
-	local ok = pcall(_G.drivers.gen[gen_driver].stop, gen_index)
+	local ok, result = pcall(_G.drivers.gen[gen_driver].stop, gen_index)
 	if ok then
 		_G.tags.gen[gen_driver].data[gen_index].state = "S"
 		log.buffer.add({1, "Stop signal has been sended to generator (" .. gen_driver .. ") #" .. tostring(gen_index)})
 	else
-		log.buffer.add({5, "Stop signal hasn't been sended to generator (" .. gen_driver .. ") #" .. tostring(gen_index)})
+		log.buffer.add({5, "Stop signal hasn't been sended to generator (" .. gen_driver .. ") #" .. tostring(gen_index) .. " reason: " .. (type(result)~=nil and tostring(result) or "Unkown")})
 	end
 end
 
