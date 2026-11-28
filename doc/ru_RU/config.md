@@ -30,7 +30,10 @@
 	- **directories** -- Таблица с названиями директорий. Table. Пример: `{"logs", "my_apcs"}` будет сохранять в директорию /logs/my_apcs на устройстве
 - **log_name** -- Имя файла лога. String
 - **max_log_size** -- Максимальный размер лога. Number. Если установленно 0, то лог будет записыватся пока не закончится место на устройстве
-- **syslog_servers_addrs** -- Адресы серверов логирования. Table с addrs
+- **syslog_servers_addrs** -- Адресы серверов логирования. Table с 2 элементами:
+	1. Address сетевой карты. Необязателен. String или nil (если не установлен, то nil)
+	2. Address syslog server-а.
+	- Пример такой таблицы: `syslog_servers_addrs={{nil, "00000000-0000-0000-0000-000000000000"}}`
 - **log_lvls_names** -- Текстовые значения уровней логирования. Мы рекомендуем вам это не трогать. Table
 
 **display** -- Экранное SCADA
@@ -46,6 +49,7 @@
 
 **remote** -- Настройки remote модуля. Table
 - **encrypting** -- использовать ли [AES шифрование](https://ru.wikipedia.org/wiki/AES_(%D1%81%D1%82%D0%B0%D0%BD%D0%B4%D0%B0%D1%80%D1%82_%D1%88%D0%B8%D1%84%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F))? Bool
+- **accept_unencrypted_data_from_wireless_cards** -- Обязательно ли шифрование при беспроводных соединениях? Bool
 - **AES_Keys** -- Таблица адресов mashines и ключов их шифрования. Table с ключами адресами и значениями ключами шифрования в кодировке [base64](https://ru.wikipedia.org/wiki/Base64) (длинна ключа 128 бит в стандартном OpenComp)
 - **control_port** -- Порт, который будет открыт для управления APCS. Number, от 1 до 65535
 - **controller_port** -- Порт, для обратной связи с контроллером APCS. Number, от 1 до 65535

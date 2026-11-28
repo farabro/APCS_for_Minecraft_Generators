@@ -72,6 +72,7 @@ _G.config = {
 	
 	remote = {
 		encrypting = false,
+		accept_unencrypted_data_from_wireless_cards = true,
 		AES_keys = {},
 		
 		control_port = 4840,

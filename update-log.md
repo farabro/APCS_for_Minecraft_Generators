@@ -12,6 +12,7 @@
 - Added [Remote Access](/src/modules/remote.lua) to ACPS
 - Added State R (Reboot)
 - If main cycle will be stopped then all gens will be stop
+- Networking cards drivers
 
 ## Updated
 - We have [physical (keyboard) module](/src/modules/physical.lua)
@@ -22,4 +23,4 @@
 - Calls to get gen/ES/FS data has been optimized
 - Fault tolerance has been significantly increased
 
-Count of Cup Coffee has been drunk: 16
+Count of Cup Coffee has been drunk: 17

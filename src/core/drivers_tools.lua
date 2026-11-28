@@ -20,7 +20,7 @@ function _G.drivers_tools.get_components(components_type, driver_type)
 	local components_list = {}
 	local components_data_list = {}
 	
-	if auto_search[driver_type] then
+	if auto_search[driver_type] ~= false then
 		index = 1
 		for address in component.list(components_type) do
 			components_list[index] = component.proxy(address)

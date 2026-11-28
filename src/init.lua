@@ -86,6 +86,7 @@ local ok, result = pcall(function()
 			gen = {},
 			FS = {},
 			ES = {},
+			networking = {},
 		}
 		_G.libs = {}
 		_G.modules = {}

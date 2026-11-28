@@ -37,6 +37,17 @@
 			- max_power -- Maximum power count in ES. Number. In RF
 	- elements -- ES-s of this type (they component.proxy). Table
 
+**networking** -- networking cards. Table
+- Name of networking card type. Table
+	- data -- Networing cards data. Table
+		- maxPacketSize -- maximum packet size. Number
+		- isWireless -- Is it wireless card? Bool or nil (nil if mbWirelessIndividual == true)
+	- elements -- Networing cards proxy. Table
+- addrs -- addr: hand. Need for optimization. Table with tables (hand):
+	1. Driver type
+	2. Element number
+	- Example: `tags.networking.addr["00000000-0000-0000-0000-000000000000"] = {"modem", 1}`
+
 **pid** -- PID-regulator. Table. Regulate gens power. It's separate module [pid.lua](/src/modules/pid.lua)
 - k -- slope coefficient. Number
 - b -- offset from 0 along the y-axis at x = 0. Number

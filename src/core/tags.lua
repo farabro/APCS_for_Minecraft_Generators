@@ -3,5 +3,8 @@ _G.tags = {
 	gen = {},
 	FS = {},
 	ES = {},
+	networking = {
+		addrs = {},
+	},
 	log = {},
 }

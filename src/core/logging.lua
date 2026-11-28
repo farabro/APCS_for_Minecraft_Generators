@@ -92,8 +92,8 @@ if _G.config.logging.enabled then
 		end
 		
 		-- send to syslog servers
-		for _, addr in ipairs(_G.config.logging.syslog_servers_addrs) do
-			pcall(_G.modules.remote.send, addr, data)
+		for addr_n in pairs(_G.config.logging.syslog_servers_addrs) do
+			pcall(_G.modules.remote.send, _G.config.logging.syslog_servers_addrs[addr_n][2], data, nil, _G.config.logging.syslog_servers_addrs[addr_n][1])
 		end
 	end
 	

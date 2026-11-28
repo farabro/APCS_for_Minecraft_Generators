@@ -6,7 +6,6 @@ local ok
 local result
 local elements_count
 local disactivated_state
-local event = {}
 local gens_in_E_state = {}
 local gens_in_M_state = {}
 
@@ -157,13 +156,14 @@ local ok_main, result_main = pcall(function()
 	local all_storage_for_gen
 	local all_max_storage_for_gen
 	local time_sleep = _G.config.time_sleep
+	local event = {n = 0}
 	
 	log.buffer.add({2, "Successfully main cycle initiate! Starting main cycle..."})
 	log.buffer.push()
 	
 	local start_cycle_time = computer.uptime()
 	while true do
-		if event.n then
+		if event.n > 0 then
 			if event[1] == "key_up" then
 				_G.modules.physical.process_keyboard_act(event)
 			elseif event[1] == "modem_message" then
@@ -182,7 +182,7 @@ local ok_main, result_main = pcall(function()
 				_G.tags.all_max_storage = {}
 				for FS_driver in pairs(_G.drivers.FS) do
 					if _G.tags.FS[FS_driver].elements.n > 0 then
-						for FS_index = 1, _G.tags.FS[FS_driver].elements do
+						for FS_index = 1, _G.tags.FS[FS_driver].elements.n do
 							local ok, result = pcall(_G.drivers.FS[FS_driver].get_data, FS_index)
 							if ok then
 								if _G.tags.FS[FS_driver].data[FS_index].known_data == false then

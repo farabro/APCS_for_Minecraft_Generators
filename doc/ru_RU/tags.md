@@ -37,6 +37,17 @@
 			- max_power -- максимальное кол-во заряда в ES. Number. В RF
 	- elements -- ES-s данного типа (их component.proxy). Table
 
+**networking** -- Сетевые карты. Table
+- Имя типа сетевых карт. Table
+	- data -- Данные сетевых карт. Table
+		- maxPacketSize -- Максимальный размер пакетов. Number
+		- isWireless -- Это беспроводная карты? Bool or nil (nil если mbWirelessIndividual == true)
+	- elements -- Прокси сетевых карт. Table
+- addrs -- addr: hand. Need for optimization. Table with tables (hand):
+	1. Driver type
+	2. Element number
+	- Example: `tags.networking.addr["00000000-0000-0000-0000-000000000000"] = {"modem", 1}`
+
 **pid** -- ПИД-регулятор. Table. Регулирует в принципе всё и вся. Является отдельным модулем [pid.lua](/src/modules/pid.lua)
 - k -- угловой коэффициент. Number
 - b -- смещение от 0 по оси y при x = 0. Number

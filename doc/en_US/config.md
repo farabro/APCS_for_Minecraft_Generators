@@ -30,7 +30,10 @@
 	- **directories** -- Table with name of directories. Table. Example: `{"logs", "my_apcs"}` will safe to /logs/my_apcs at device
 - **log_name** -- Log file name. String
 - **max_log_size** -- Max log size. Number. If set to 0, the log will be written until space runs out at device
-- **syslog_servers_addrs** -- Addr-s of [syslog servers](https://en.wikipedia.org/wiki/Syslog) (we use redacted syslog standart). Table with addr-s
+- **syslog_servers_addrs** -- Addr-s of [syslog servers](https://en.wikipedia.org/wiki/Syslog) (we use redacted syslog standart). Table with 2 elements:
+	1. Networking card addr. String or nil (if not setting, must be nil)
+	2. Syslog server addr. String
+	- Example: `syslog_servers_addrs={{nil, "00000000-0000-0000-0000-000000000000"}}`
 - **log_lvls_names** -- Text values of log levels. We recommended you don't touch it. Table
 
 **display** -- display SCADA. Table
@@ -46,6 +49,7 @@
 
 **remote** -- REMOTE module settings. Table
 - **encrypting** -- Should we use [AES encrypting](https://en.wikipedia.org/wiki/Advanced_Encryption_Standard)? Bool
+- **accept_unencrypted_data_from_wireless_cards** -- Encrypting is critical element with wireless connetions? Bool
 - **AES_Keys** -- Table of addr-s mashines and them encryption keys. Table with keys -- addr-s and value -- encryption keys in [base64](https://en.wikipedia.org/wiki/Base64) (key len is 128 bit at standart OpenComp)
 - **control_port** -- Network port, that will be opened for APCS remote control. Number, from 1 to 65535
 - **controller_port** -- Network port, that will be used for feedback to APCS remote controller. Number, from 1 to 65535
