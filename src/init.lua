@@ -11,7 +11,7 @@ function _G.parse_error(result)
 end
 
 local ok, result = pcall(function()
-	_G.APCSVERSION = "2.1.0"
+	_G.APCSVERSION = "2.2.0"
 	_G.BootFilesystemAddr = computer.getBootAddress()
 	_G.BootFilesystem = component.proxy(BootFilesystemAddr)
 	_G.gpuAddr = component.list("gpu")()
@@ -47,14 +47,15 @@ local ok, result = pcall(function()
 		return copied_table
 	end
 	
-	function _G.loadfile(file)
-		local handle = assert(BootFilesystem.open(file))
+	function _G.loadfile(file, fs)
+		fs = fs or BootFilesystem
+		local handle = assert(fs.open(file))
 		local buffer = ""
 		repeat
-			local data = BootFilesystem.read(handle, 2048)
+			local data = fs.read(handle, 2048)
 			buffer = buffer .. (data or "")
 		until not data
-		BootFilesystem.close(handle)
+		fs.close(handle)
 		
 		local result, code_error = load(buffer, file)
 		if result then
@@ -101,7 +102,9 @@ local ok, result = pcall(function()
 		do_dir("/drivers")
 		
 		_G.log.buffer.add({1, "Loading libs"})
-		do_dir("/libs")
+		for _, file in ipairs(BootFilesystem.list("/libs")) do
+			_G[string.sub(file, -4)] = loadfile(path .. "/" .. file)(loadfile)
+		end
 		
 		_G.log.buffer.add({1, "Loading modules"})
 		do_dir("/modules")
