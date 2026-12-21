@@ -50,7 +50,7 @@ if _G.config.logging.enabled then
 		else
 			if data[1] < _G.config.logging.log_lvl then return end
 			result =
-				"[" .. tostring(computer.uptime()) .. "] "
+				"[" .. tostring(os.time()) .. "] "
 				.. "[" .. tostring(_G.config.logging.log_lvls_names[data[1]]) .. "] "
 				.. tostring(data[2]) .. "\n"
 		end
@@ -131,7 +131,7 @@ if _G.config.logging.enabled then
 		else
 			if log_event[1] < _G.config.logging.log_lvl then return end
 			log_event = {
-				computer.uptime(),
+				os.time(),
 				log_event[1],
 				log_event[2],
 			}
@@ -153,12 +153,12 @@ if _G.config.logging.enabled then
 		
 		-- check that we have log device
 		if not _G.config.logging.log_devices[1] then
-			table.insert(init_log_events, {computer.uptime(), 4, "Log devices is not found, but logging is enabled"})
+			table.insert(init_log_events, {os.time(), 4, "Log devices is not found, but logging is enabled"})
 			
 			_G.config.logging.log_devices[1] = _G.BootFilesystemAddr
 			if _G.config.logging.log_lvl < 2 then
 				_G.config.logging.log_lvl = 2
-				table.insert(init_log_events, {computer.uptime(), 2, "Log lvl has been edited to 2"})
+				table.insert(init_log_events, {os.time(), 2, "Log lvl has been edited to 2"})
 			end
 			
 			
@@ -167,7 +167,7 @@ if _G.config.logging.enabled then
 			
 			_G.config.logging.log_name = "reserve.log"
 			
-			table.insert(init_log_events, {computer.uptime(), 3, "We will use boot device for logging"})
+			table.insert(init_log_events, {os.time(), 3, "We will use boot device for logging"})
 		end
 		
 		-- set log path

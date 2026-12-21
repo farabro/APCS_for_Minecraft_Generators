@@ -2,7 +2,7 @@ _G.modules.remote = {}
 _G.tags.remote = {}
 
 function _G.modules.remote.send(address, message, encrypt, network_card_addr)
-	encrypt = encrypt or true
+	if encrypt == nil then encrypt = true end
 	local IsDataEncrypted = false
 	if _G.config.remote.encrypting and encrypt and _G.config.remote.AES_keys[address] then
 		local iv = _G.tags.remote.data_card.random(16)
@@ -102,11 +102,14 @@ function _G.modules.remote.process_message(event)
 		end
 		
 		if commands[1] == "get_data" then
-			error("HELP")
+			if _G.config.remote.unauthorized_mashines_can.get_data or _G.config.remote.authorized_mashines[event[3]] then
+				_G.modules.remote.send(event[3], _G.get_parced_data())
+			end
 		elseif commands[1] == "set_state" then
 			_G.set_state(commands[2], event[3], _G.config.remote.unauthorized_mashines_can.set_state, _G.config.remote.unauthorized_mashines_can.reset_state, _G.config.remote.authorized_mashines)
 		end
 	end, event)
+	if not ok then log.buffer.add({1, "Network error: " .. result}) end
 end
 
 function _G.modules.remote.init()

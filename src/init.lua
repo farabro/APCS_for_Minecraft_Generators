@@ -23,7 +23,7 @@ local ok, result = pcall(function()
 	
 	local tmp_log_buffer = {}
 	table.insert(tmp_log_buffer, {
-		computer.uptime(),
+		os.time(),
 		1, 
 		"Device starting..."
 			.. "\n  " .. (computer.getArchitecture() or "Unkown Architecture")
@@ -177,7 +177,7 @@ local ok, result = pcall(function()
 			
 			computer.shutdown(true)
 		else
-			_G.log.buffer.push()
+			pcall(_G.log.buffer.push)
 			error({err[1], err[2]})
 		end
 	end

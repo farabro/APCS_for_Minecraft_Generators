@@ -113,13 +113,14 @@ end
 local ok_main, result_main = pcall(function()
 	log.buffer.add({1, "Initialization main cycle"})
 	
-	log.buffer.add({1, "Setting default gens data..."})
+	log.buffer.add({1, "Setting pre-start gens data..."})
 	for gen_driver in pairs(_G.drivers.gen) do
-		log.buffer.add({1, "Setting default data for " .. tostring(gen_driver) .. " gens type"})
+		log.buffer.add({1, "Setting pre-start data for " .. tostring(gen_driver) .. " gens type"})
 		
 		_G.tags.gen[gen_driver].elements.n = #_G.tags.gen[gen_driver].elements
 		if _G.tags.gen[gen_driver].elements.n > 0 then
 			for gen_index = 1, _G.tags.gen[gen_driver].elements.n do
+				local ok, result = pcall(_G.drivers.gen[gen_driver].get_data, gen_index)
 				_G.tags.gen[gen_driver].data[gen_index].known_data = true
 				reset_gen_state(gen_driver, gen_index)
 			end

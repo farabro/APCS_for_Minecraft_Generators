@@ -1,12 +1,13 @@
 # v2.2.0
 
 ## Fixed
-Nothing new..
+- `_G.modules.remote.send` ignored encrypt flag
 
 ## Added
-Nothing new..
+- `get_data` command to remote module
 
 ## Updated
 - update-log.md has been renamed to changelog
+- now log event time write 'world time'
 
-Count of Cup Coffee has been drunk: 0
+Count of Cup Coffee has been drunk: 1
