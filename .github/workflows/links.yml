@@ -2,11 +2,10 @@ name: Check Markdown Links
 
 on:
   push:
+    branches:
+      - main
     paths:
-      branches:
-        - main
-      paths:
-        - '**.md'
+      - '**.md'
   pull_request:
     paths:
       - '**.md'
