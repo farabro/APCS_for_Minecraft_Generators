@@ -103,7 +103,7 @@ local ok, result = pcall(function()
 		
 		_G.log.buffer.add({1, "Loading libs"})
 		for _, file in ipairs(BootFilesystem.list("/libs")) do
-			_G[string.sub(file, -4)] = loadfile(path .. "/" .. file)(loadfile)
+			_G[string.sub(file, -4)] = loadfile("/libs/" .. file)(loadfile)
 		end
 		
 		_G.log.buffer.add({1, "Loading modules"})
@@ -133,7 +133,7 @@ local ok, result = pcall(function()
 		end
 	end)
 	if not ok then
-		log.buffer.push()
+		pcall(log.buffer.push)
 		error(_G.parse_error(result))
 	end
 	

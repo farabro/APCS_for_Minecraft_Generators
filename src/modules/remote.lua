@@ -97,13 +97,18 @@ function _G.modules.remote.process_message(event)
 		local message_gmatch = string.gmatch(message, "%S+")
 		
 		local commands = {}
+		local commandsCount = 0
 		for command in message_gmatch do
 			table.insert(commands, command)
+			commandsCount = commandsCount + 1
 		end
+		commands.n = commandsCount
 		
 		if commands[1] == "get_data" then
 			if _G.config.remote.unauthorized_mashines_can.get_data or _G.config.remote.authorized_mashines[event[3]] then
-				_G.modules.remote.send(event[3], _G.get_parced_data())
+				local args
+				if commands.n > 1 then args = table.unpack(commands, 2) end
+				_G.modules.remote.send(event[3], _G.get_parced_data(args))
 			end
 		elseif commands[1] == "set_state" then
 			_G.set_state(commands[2], event[3], _G.config.remote.unauthorized_mashines_can.set_state, _G.config.remote.unauthorized_mashines_can.reset_state, _G.config.remote.authorized_mashines)
