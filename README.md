@@ -2,7 +2,7 @@
 [Documentation](/doc)  
 [LICENSE](#LICENSE)  
 [Source Code](/src)  
-[Update Log](/update-log.md)  
+[Change Log](/changelog)  
 
 [README English (US)](#en_US)  
 [README Russian (RU)](#ru_RU)  
@@ -12,7 +12,7 @@
 ## Links
 [Documentation](/doc/en_US/README.md)  
 [Source Code](/src)  
-[Update Log](/update-log.md)  
+[Change Log](/changelog)  
 
 ## About APCS
 This APCS is ~~fully bullshit~~ a system designed to control generators.  
@@ -33,7 +33,7 @@ Tested and working on:
 	- Components Bus: CREATIVE (for stress-tests)
 	- RAID: 16 Mb (3 HDD of 3-rd tier) (for debug logging)
 	- Minimal 16 Gens
-- NTM: v1.0.27 X5860
+- NTM: v1.0.27 X5896
 
 ## How to install?
 Simply find a way to download the code onto a disk in OpenComputers, without installing an OS onto it.
@@ -52,8 +52,9 @@ If you’ve genuinely decided to modify the code and contribute to the project, 
 
 ## Ссылки
 [Документация](/doc/ru_RU/README.md)  
-[Исходный код](/src)  
-[Лог обновлений](/update-log.md)  
+[Исходный код](/src)   
+[Чего нового](/changelog)  
+
 
 ## О APCS
 Данная APCS является ~~полной хренью~~ штукой, которая контролирует генераторы.  
@@ -75,7 +76,7 @@ If you’ve genuinely decided to modify the code and contribute to the project, 
 	- RAID: 12 Мб (3 HDD 3-его тира) (для логов)
 	- От 16 генераторов
 
-- NTM: v1.0.27 X5860
+- NTM: v1.0.27 X5896
 
 ## Как установить?
 Просто каким-нибудь образом скачайте код на диск из OpenComputers без установки OS на него.
