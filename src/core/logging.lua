@@ -93,7 +93,7 @@ if _G.config.logging.enabled then
 		
 		-- send to syslog servers
 		for addr_n in pairs(_G.config.logging.syslog_servers_addrs) do
-			pcall(_G.modules.remote.send, _G.config.logging.syslog_servers_addrs[addr_n][2], data, nil, _G.config.logging.syslog_servers_addrs[addr_n][1])
+			_G.modules.remote.send(_G.config.logging.syslog_servers_addrs[addr_n][2], data, nil, _G.config.logging.syslog_servers_addrs[addr_n][1])
 		end
 	end
 	
@@ -115,7 +115,7 @@ if _G.config.logging.enabled then
 	)
 	
 	function _G.log.buffer.add(log_event, list_of_events)
-		if type(log_event) ~= "table" or log_event == {} then return end
+		if type(log_event) ~= "table" or log_event == {} then return false, "log event isn't table" end
 		
 		if list_of_events then
 			local count_of_log_events = #log_event
@@ -129,7 +129,7 @@ if _G.config.logging.enabled then
 			end
 			_G.log.buffer.data[2] = _G.log.buffer.data[2]+count_of_log_events-losted_events
 		else
-			if log_event[1] < _G.config.logging.log_lvl then return end
+			if log_event[1] < _G.config.logging.log_lvl then return false end
 			log_event = {
 				os.time(),
 				log_event[1],
@@ -140,8 +140,9 @@ if _G.config.logging.enabled then
 	end
 	
 	function _G.log.buffer.push()
-		if _G.log.buffer() == {} then return end
-		log(_G.log.buffer(), true)
+		local buffer = _G.log.buffer()
+		if buffer == {} then return end
+		log(buffer, true)
 		_G.log.buffer.data = {{}, 0}
 	end
 	
