@@ -58,55 +58,87 @@ function _G.reset_gen_state(gen_driver, gen_index)
 	end
 end
 
-function _G.set_state(state, user, perm_table, perm_reset_table, su_table)
-	if _G.tags.state ~= "E" then
-		if state == "E" and _G.check_perms("E", user, perm_table, su_table) then
+_G.set_state = {
+	default_decorator = function(actionFunc, ...) actionFunc(...) end,
+	default_actions = {
+		E = function(state, user, perm_table, perm_reset_table, su_table)
 			_G.tags.state = "E"
 			log.buffer.add({4, "Emergency mode has been activated by " .. user})
 			_G.stop_all_gens()
 			computer.beep(500)
-		elseif state == "M" and _G.tags.state ~= "M" and _G.check_perms("M", user, perm_table, su_table) then
+		end,
+		
+		M = function(state, user, perm_table, perm_reset_table, su_table)
 			_G.tags.state = "M"
 			log.buffer.add({4, "Manual mode has been activated by " .. user})
 			computer.beep(1000)
-		elseif state == "C" and _G.check_perms("C", user, perm_table, su_table) then
+		end,
+		
+		C = function(state, user, perm_table, perm_reset_table, su_table)
 			log.buffer.add({4, "Shutdown has been activated by " .. user})
 			_G.stop_all_gens()
 			computer.beep(1000, 0.2)
 			computer.shutdown()
-		elseif state == "R" and _G.check_perms("R", user, perm_table, su_table) then
+		end,
+		
+		R = function(state, user, perm_table, perm_reset_table, su_table)
 			log.buffer.add({4, "Reboot has been activated by " .. user})
 			_G.stop_all_gens()
 			computer.beep(2000, 0.5)
 			computer.shutdown(true)
-		end
-	end
-	if state == "O" and _G.check_perms(_G.tags.state, user, perm_reset_table, su_table) then
-		disactivated_state = _G.tags.state
-		if disactivated_state == "O" then
-			if _G.check_perms("E", user, perm_reset_table, su_table) then
-				for gen in pairs(gens_in_E_state) do
-					_G.reset_gen_state(gen[1], gen[2])
+		end,
+		
+		O = function(state, user, perm_table, perm_reset_table, su_table)
+			disactivated_state = _G.tags.state
+			if disactivated_state == "O" then
+				if _G.check_perms("E", user, perm_reset_table, su_table) then
+					for gen in pairs(gens_in_E_state) do
+						_G.reset_gen_state(gen[1], gen[2])
+					end
+					gens_in_E_state = {}
 				end
-				gens_in_E_state = {}
-			end
-			
-			if _G.check_perms("M", user, perm_reset_table, su_table) then
-				for gen in pairs(gens_in_M_state) do
-					_G.reset_gen_state(gen[1], gen[2])
+				
+				if _G.check_perms("M", user, perm_reset_table, su_table) then
+					for gen in pairs(gens_in_M_state) do
+						_G.reset_gen_state(gen[1], gen[2])
+					end
+					gens_in_M_state = {}
 				end
-				gens_in_M_state = {}
+				
+				disactivated_state = "Individial Generators"
+			else 
+				_G.tags.state = "O"
 			end
+			log.buffer.add({4, disactivated_state .. " State has been disactivated by " .. user})
+			disactivated_state = nil
+			computer.beep(1500)
+		end,
+	},
+	
+	default_safeActions = {}, -- O (reset) is safe action anyway
+}
+
+setmetatable(
+	_G.set_state,
+	{
+		__call = function(self, state, user, perm_table, perm_reset_table, su_table, decorator, actions, safeActions)
+			actions = actions or self.default_actions
+			safeActions = safeActions or self.default_safeActions
+			decorator = decorator or self.default_decorator
 			
-			disactivated_state = "Individial Generators"
-		else 
-			_G.tags.state = "O"
-		end
-		log.buffer.add({4, disactivated_state .. " State has been disactivated by " .. user})
-		disactivated_state = nil
-		computer.beep(1500)
-	end
-end
+			if _G.tags.state ~= "E" then
+				if _G.tags.state ~= state and _G.check_perms(state, user, perm_table, su_table) then
+					decorator(actions[state] or self.default_actions[state], state, user, perm_table, perm_reset_table, su_table)
+				end
+			end
+			if state == "O" and _G.check_perms(_G.tags.state, user, perm_reset_table, su_table) then
+				decorator(actions.O or self.default_actions.O, state, user, perm_table, perm_reset_table, su_table)
+			elseif safeActions[state] and _G.check_perms(state, user, perm_table, su_table) then
+				decorator(actions[state] or self.default_actions[state], state, user, perm_table, perm_reset_table, su_table)
+			end
+		end,
+	}
+)
 
 -- Main Cycle
 
