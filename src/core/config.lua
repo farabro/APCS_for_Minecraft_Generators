@@ -47,10 +47,21 @@ _G.config = {
 	-- SCADA
 	
 	
-	display = { -- Not currently in use. Soon™
+	display = { -- IN DEV. Soon™
 		enabled = false,
 		lang = 1,
-		display_addr = nil,
+		screen_addr = nil,
+		resolution = "max",
+		
+		users_can = {
+			log = {
+				read = false,
+			},
+			config = {
+				read = false,
+				write = false,
+			},
+		},
 	},
 	
 	physical = {

@@ -1,0 +1,17 @@
+# v2.2.0
+
+## Fixed
+- `_G.modules.remote.send` ignored encrypt flag
+- Links at docs
+- BUFFER OVERFLOW Bug (#7) (remote module)
+- Problem with random press C or R (#6) (physical module)
+
+## Added
+- `get_data` command to remote module
+- `Check Markdown Links` CI
+
+## Updated
+- update-log.md has been renamed to changelog
+- now log event time write 'world time'
+
+Count of Cup Coffee has been drunk: 5

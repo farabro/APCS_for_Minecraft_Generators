@@ -5,4 +5,4 @@ Users are generally divided into two camps:
 Administrators possess full privileges, ranging from activating Emergency Mode to completely disabling the APCS.
 Standard user privileges, by contrast, are restricted by the [configuration](/src/core/config.lua).
 
-Users can be assigned via the [configuration](/src/core/config.lua) ([documentation](/src/en_US/config.md))
+Users can be assigned via the [configuration](/src/core/config.lua) ([documentation](/doc/en_US/config.md))
