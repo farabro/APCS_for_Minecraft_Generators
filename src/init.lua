@@ -14,12 +14,6 @@ local ok, result = pcall(function()
 	_G.APCSVERSION = "2.2.0"
 	_G.BootFilesystemAddr = computer.getBootAddress()
 	_G.BootFilesystem = component.proxy(BootFilesystemAddr)
-	_G.gpuAddr = component.list("gpu")()
-	if _G.gpuAddr then
-		_G.gpu = component.proxy(_G.gpuAddr)
-	else
-		_G.gpu = nil
-	end
 	
 	local tmp_log_buffer = {}
 	table.insert(tmp_log_buffer, {
@@ -28,7 +22,6 @@ local ok, result = pcall(function()
 		"Device starting..."
 			.. "\n  " .. (computer.getArchitecture() or "Unkown Architecture")
 			.. "\n  RAM " .. (tostring(computer.totalMemory() // 1024) or "Unkown") .. " Kb"
-			.. "\n  GPU " .. (_G.gpuAddr or "hasn't been found")
 	})
 	
 	function _G.copy(uncopied_table)

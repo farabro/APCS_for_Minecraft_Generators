@@ -126,6 +126,7 @@ setmetatable(
 			safeActions = safeActions or self.default_safeActions
 			decorator = decorator or self.default_decorator
 			
+			if not actions[state] then return end
 			if _G.tags.state ~= "E" then
 				if _G.tags.state ~= state and _G.check_perms(state, user, perm_table, su_table) then
 					decorator(actions[state] or self.default_actions[state], state, user, perm_table, perm_reset_table, su_table)
