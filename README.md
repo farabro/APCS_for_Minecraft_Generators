@@ -3,6 +3,7 @@
 [LICENSE](#LICENSE)  
 [Source Code](/src)  
 [Change Log](/changelog)  
+[CONTRIBUTING](/CONTRIBUTING.md)
 
 [README English (US)](#en_US)  
 [README Russian (RU)](#ru_RU)  
@@ -44,10 +45,6 @@ Just do it somehow. Alright...
 If a disk address folder is missing, you can either create one manually (which is time-consuming), disable file buffering in the OpenComputers configuration, or try downloading something to the disk—this will cause the folder to appear (just don’t forget to delete that "something" afterward).
 - If you’re on a server, knowing how to use the OpenOS terminal will come in handy. Third-party programs might also be useful. Essentially, you can create files within `mnt/*disk address (at least the first few characters)/*`, paste your code into them, and repeat this for every file. Is it slow? But it works!
 
-## For Contributors
-If you’ve genuinely decided to modify the code and contribute to the project, then... go ahead and publish it -- just please don’t change the license.  
-[LICENSE](#LICENSE)  
-
 # ru_RU
 
 ## Ссылки
@@ -85,11 +82,7 @@ If you’ve genuinely decided to modify the code and contribute to the project, 
 Просто как-нибудь. Ладно...
 - Можете перейти в директорию игры, там saves будет, внутри будет ваш мир (его название), а внутри него папка opencomputers с дисками (их адресами) перетащите код туда.
 Если нет адреса диска либо создайте папку с адресом диска (что долго), либо отключите буферизацию файлов в конфиге OpenComputers, либо попытайтесь скачать туда что-то и диск появится (не забудьте удалить это *что-то*)
-- Если вы на сервере, то знания как пользоваться терминалом OpenOS вам в помощь. А ну и сторонние программки вам могут тоже помощь. Просто можете создавать файлы в `mnt/*адрес диска (ну первые симв)*/` и там вставлять код и так каждый файл. Что медленно? Но работает!
-
-## Для Contributors
-Если вы реально решили изменить код и внести вклад в проект, то... публикуйте, только лицензию не меняйте please.  
-[LICENSE](#LICENSE)  
+- Если вы на сервере, то знания как пользоваться терминалом OpenOS вам в помощь. А ну и сторонние программки вам могут тоже помощь. Просто можете создавать файлы в `mnt/*адрес диска (ну первые симв)*/` и там вставлять код и так каждый файл. Что медленно? Но работает!  
 
 # LICENSE
 

@@ -9,6 +9,7 @@
 ## Added
 - `get_data` command to remote module
 - `Check Markdown Links` CI
+- CONTRIBUTING thing
 
 ## Updated
 - update-log.md has been renamed to changelog
