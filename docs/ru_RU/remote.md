@@ -33,4 +33,4 @@
 	- gensGeneral
 	
 	Формат вывода: `**apcs data****gens data**`
-- **set_state** -- устанавливает статус APCS, требуется 2-ой элемент-значние, подобное [клавишам](/doc/ru_RU/physical.md). Формат `set_state *state*`
+- **set_state** -- устанавливает статус APCS, требуется 2-ой элемент-значние, подобное [клавишам](/docs/ru_RU/physical.md). Формат `set_state *state*`

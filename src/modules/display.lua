@@ -265,7 +265,7 @@ function _G.modules.display.init()
 							log.buffer.add({5, "[CONSOLE] Bad code! " .. (code_err or "")})
 						end
 						
-						for str = 1, #_G.tags.display.nowTabData[1] + 1 do
+						for str = 1, #_G.tags.display.nowTabData[1] do
 							_G.tags.display.gpu.set(_G.tags.display.nowTabData[2], _G.tags.display.nowTabData[3], " ")
 							_G.tags.display.nowTabData[2] = _G.tags.display.nowTabData[2] - 1
 							if _G.tags.display.nowTabData[2] < 1 then
@@ -273,6 +273,7 @@ function _G.modules.display.init()
 								_G.tags.display.nowTabData[3] = _G.tags.display.nowTabData[3] - 1
 							end
 						end
+						_G.tags.display.gpu.set(_G.tags.display.nowTabData[2], _G.tags.display.nowTabData[3], " ")
 						_G.tags.display.nowTabData[1] = ""
 						
 						_G.tags.display.gpu.bitblt()

@@ -12,7 +12,9 @@
 - CONTRIBUTING thing
 
 ## Updated
-- update-log.md has been renamed to changelog
+- update-log.md has been renamed to changelog.md (this file)
 - now log event time write 'world time'
+- `doc` directory has been renamed to `docs`
+- Russian README has been removed from [README.md](/README.md) to special file [README-RU.md](/README-RU.md)
 
-Count of Cup Coffee has been drunk: 5
+Count of Cup Coffee has been drunk: 7

@@ -6,7 +6,7 @@ Error or Err have codes (ID) (if they caused by APCS via `assert` or `error`). T
 - **000** -- Unknown error
 
 
-- **1xx** -- CONFIG ERRORs. With inspect [config](/src/core/config.lua) ([doc](/doc/en_US/config.md)) an error occurred. This errors are incorrigible and requires fix [config](/src/core/config.lua)
+- **1xx** -- CONFIG ERRORs. With inspect [config](/src/core/config.lua) ([doc](/docs/en_US/config.md)) an error occurred. This errors are incorrigible and requires fix [config](/src/core/config.lua)
 	- *101* -- Occurs when gen_start = gen_stop at [config](/src/core/config.lua), which is unacceptable, because with start gen we stop its
 	- *102* -- Occurs when Y_max or Y_min at [config](/src/core/config.lua) more 100, which is unacceptable, because we don't want overload
 	- *103* -- Occurs when Y_max or Y_min at [config](/src/core/config.lua) less 0, which is unacceptable, because will be negative power

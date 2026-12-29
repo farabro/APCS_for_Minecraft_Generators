@@ -1,6 +1,6 @@
 In this doc file is described all possible actions with this APCS with keyboard (whose conneted to any display or something)  
 For some actions user need be Super User  
-[Who is administator/super user?](/doc/en_US/users.md)
+[Who is administator/super user?](/docs/en_US/users.md)
 
 The keys and their functions are presented below
 - E -- Emergency Stop. Self Explanatory. Requires administrator privileges by default. Emergency stop all gens and monitoring to ensure that they are switched off. In this case, the PID controller is disabled, as it is not needed 
