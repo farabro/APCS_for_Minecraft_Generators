@@ -1,5 +1,5 @@
 # Links
-[Documentation](/docs)  
+[Documentation](/docs/en_US/README.md)  
 [LICENSE](#LICENSE)  
 [Source Code](/src)  
 [Change Log](/changelog.md)  
@@ -8,10 +8,7 @@
 [README English (US)](#About-APCS)  
 [README Russian (RU)](/README-RU.md)  
 
-## Links
-[Documentation](/docs/en_US/README.md)  
-
-## About APCS
+# About APCS
 This APCS is ~~fully bullshit~~ a system designed to control generators.  
 To run the code, you will need a Lua emulator similar to [OpenComputers](https://github.com/MightyPirates/OpenComputers).  
 Currently, only generators and storage units from the [NTM](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT) are supported.  
@@ -32,10 +29,10 @@ Tested and working on:
 
 - NTM: v1.0.27 X5911
 
-## How to install?
+# How to install?
 Simply find a way to download the code onto a disk in OpenComputers, without installing an OS onto it.
 
-### How?!
+## How?!
 Just do it somehow. Alright...
 - You can go to the game directory; there, you’ll find a saves folder. Inside, look for your world (by its name), and within that, you’ll see an opencomputers folder containing disks (identified by their addresses). Just drag your code in there.
 If a disk address folder is missing, you can either create one manually (which is time-consuming), disable file buffering in the OpenComputers configuration, or try downloading something to the disk—this will cause the folder to appear (just don’t forget to delete that "something" afterward).
