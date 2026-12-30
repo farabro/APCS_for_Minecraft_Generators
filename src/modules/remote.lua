@@ -166,9 +166,9 @@ function _G.modules.remote.heatbeat()
 	for heatbeat_server = 1, _G.config.remote.heatbeat_servers.n do
 		_G.modules.remote.send(
 			_G.config.remote.heatbeat_servers[heatbeat_server][1],
-			_G.config.remote.heatbeat_servers[heatbeat_server][2],
+			_G.config.remote.heatbeat_servers[heatbeat_server][3],
 			nil, nil,
-			_G.config.remote.heatbeat_servers[heatbeat_server][3]
+			_G.config.remote.heatbeat_servers[heatbeat_server][2]
 		)
 	end
 end
@@ -212,27 +212,29 @@ function _G.modules.remote.init()
 	inspect_port(_G.config.remote.controller_port)
 	
 	-- heatbeat
-	for heatbeat_server = 1, _G.config.remote.heatbeat_servers.n do
-		local ok, err = pcall(function(heatbeat_server)
-			_G.config.remote.heatbeat_servers[heatbeat_server][2] = assert(
-				_G.config.remote.heatbeat_servers[heatbeat_server][2] or _G.config.remote.heatbeat_config.default_port,
-				{"ERR E-113: Default port isn't setted, but " .. tostring(heatbeat_server) .. " hasn't port", 113}
-			)
-			_G.config.remote.heatbeat_servers[heatbeat_server][3] = assert(
-				_G.config.remote.heatbeat_servers[heatbeat_server][3] or _G.config.remote.heatbeat_config.default_message,
-				{"ERR E-113: Default message isn't setted, but " .. tostring(heatbeat_server) .. " hasn't special message", 113}
-			)
+	if _G.config.remote.heatbeat_config.enabled then
+		for heatbeat_server = 1, _G.config.remote.heatbeat_servers.n do
+			local ok, err = pcall(function(heatbeat_server)
+				_G.config.remote.heatbeat_servers[heatbeat_server][2] = assert(
+					_G.config.remote.heatbeat_servers[heatbeat_server][2] or _G.config.remote.heatbeat_config.default_port,
+					{"ERR E-113: Default port isn't setted, but " .. tostring(heatbeat_server) .. " hasn't port", 113}
+				)
+				_G.config.remote.heatbeat_servers[heatbeat_server][3] = assert(
+					_G.config.remote.heatbeat_servers[heatbeat_server][3] or _G.config.remote.heatbeat_config.default_message,
+					{"ERR E-113: Default message isn't setted, but " .. tostring(heatbeat_server) .. " hasn't special message", 113}
+				)
+				
+				inspect_port(_G.config.remote.heatbeat_servers[heatbeat_server][2])
+			end, heatbeat_server)
 			
-			inspect_port(_G.config.remote.heatbeat_servers[heatbeat_server][2])
-		end, heatbeat_server)
-		
-		if not ok then
-			if _G.config.remote.heatbeat_config.isHeatbeatCritical then 
-				error(err)
-			else
-				log.buffer.add({3, tostring(heatbeat_server) .. " heatbeat server inspectinon has error (" .. err .. "). We'll ignore it"})
-				table.remove(_G.config.remote.heatbeat_servers, heatbeat_server)
-				_G.config.remote.heatbeat_servers.n = _G.config.remote.heatbeat_servers.n - 1
+			if not ok then
+				if _G.config.remote.heatbeat_config.isHeatbeatCritical then 
+					error(err)
+				else
+					log.buffer.add({3, tostring(heatbeat_server) .. " heatbeat server inspectinon has error (" .. err .. "). We'll ignore it"})
+					table.remove(_G.config.remote.heatbeat_servers, heatbeat_server)
+					_G.config.remote.heatbeat_servers.n = _G.config.remote.heatbeat_servers.n - 1
+				end
 			end
 		end
 	end
@@ -249,6 +251,7 @@ function _G.modules.remote.init()
 			end
 		end
 	end
+	if _G.config.remote.heatbeat_config.enabled then table.insert(_G.cycle_subs, _G.modules.remote.heatbeat) end
 	
 	log.buffer.add({1, "Sub remote module to events with name modem_message..."})
 	_G.sub_to_event("modem_message", _G.modules.remote.process_message)

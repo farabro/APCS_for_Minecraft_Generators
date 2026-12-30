@@ -91,6 +91,7 @@ _G.config = {
 		
 		heatbeat_servers = {},
 		heatbeat_config = {
+			enabled = false,
 			isHeatbeatCritical = true,
 			
 			default_message = "",

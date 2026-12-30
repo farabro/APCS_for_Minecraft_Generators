@@ -10,6 +10,7 @@
 - `get_data` command to remote module
 - `Check Markdown Links` CI
 - CONTRIBUTING thing
+- heatbeat signal to remote
 
 ## Updated
 - update-log.md has been renamed to changelog.md (this file)

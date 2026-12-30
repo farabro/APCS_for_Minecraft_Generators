@@ -358,7 +358,7 @@ return function()
 				end
 				
 				for cycle_sub in pairs(_G.cycle_subs) do
-					cycle_sub()
+					_G.cycle_subs[cycle_sub]()
 				end
 				
 				log.buffer.push()
