@@ -15,12 +15,29 @@ local access = {
 	{read=false, write=false, su_write=true},
 }
 
+local colorForState = {
+	I = 0x2196F3,
+	O = 0x4CAF50,
+	E = 0xE74C3C,
+	M = 0xF1C40F,
+}
+
 local function canReadTab(tab, user)
 	return _G.config.physical.su[user] or access[tab].read
 end
 
 local function canWriteTab(tab, user)
 	return _G.config.physical.su[user] and access[tab].su_write or access[tab].write
+end
+
+local function clearPage()
+	_G.tags.display.gpu.fill(
+		_G.tags.display.grid[2]+1,
+		_G.tags.display.grid[1]+1,
+		_G.tags.display.resolution[1]-_G.tags.display.grid[2]-1,
+		_G.tags.display.resolution[2]-_G.tags.display.grid[1]-1,
+		" "
+	)
 end
 
 local function createTabLine(y, tabs, nowTab)
@@ -72,6 +89,7 @@ function _G.modules.display.ToRightTab(user)
 	if exiting and lastTab ~= _G.tags.display.nowTab[1] then
 		local func = _G.tags.display.tabs[lastTab].exit
 		if func then func() end
+		clearPage()
 		
 		_G.tags.display.nowTabData = {}
 		local func = _G.tags.display.tabs[_G.tags.display.nowTab[1]].init
@@ -101,6 +119,7 @@ function _G.modules.display.ToLeftTab(user)
 	if exiting and lastTab ~= _G.tags.display.nowTab[1] then
 		local func = _G.tags.display.tabs[lastTab].exit
 		if func then func() end
+		clearPage()
 		
 		_G.tags.display.nowTabData = {}
 		local func = _G.tags.display.tabs[_G.tags.display.nowTab[1]].init
@@ -122,6 +141,18 @@ function _G.modules.display.redirect(key, user)
 	
 	local func = _G.tags.display.tabs[_G.tags.display.nowTab[1]].process
 	if func then func(key, user) end
+end
+
+local function writeToLeftStuff(y, text)
+	for x = 1, #text do
+		_G.tags.display.gpu.set(x, y, string.sub(text, x, x))
+	end
+end
+
+local function clearLeftStuff(y)
+	for x = 1, _G.tags.display.grid[2]-1 do
+		_G.tags.display.gpu.set(x, y, " ")
+	end
 end
 
 function _G.modules.display.init()
@@ -203,8 +234,36 @@ function _G.modules.display.init()
 		log.buffer.add({1, "GPU Depth: " .. tostring(_G.tags.display.depth)})
 		
 		_G.tags.display.buffer = _G.tags.display.gpu.allocateBuffer()
-		log.buffer.add({1, "GPU Buffer has been created: " .. tostring(_G.tags.display.buffer)})
+		_G.tags.display.gpu.setActiveBuffer(_G.tags.display.buffer)
+		log.buffer.add({1, "GPU Buffer has been created and setted as main: " .. tostring(_G.tags.display.buffer)})
 		
+		log.buffer.add({1, "Crearning Screen..."})
+		_G.tags.display.gpu.fill(1, 1, _G.tags.display.resolution[1], _G.tags.display.resolution[2], " ")
+		
+		log.buffer.add({1, "Creating grid..."})
+		_G.tags.display.grid = {
+			3,
+			15,
+		}
+		
+		for x = 1, _G.tags.display.resolution[1] do
+			_G.tags.display.gpu.set(x, _G.tags.display.grid[1], "-")
+		end
+		
+		for y = _G.tags.display.grid[1], _G.tags.display.resolution[2] do
+			_G.tags.display.gpu.set(_G.tags.display.grid[2], y, "|")
+		end
+		_G.tags.display.gpu.set(_G.tags.display.grid[2], _G.tags.display.grid[1], "+")
+		
+		local function devInit()
+			local text = "This page is in dev. Sorry"
+			local y = _G.tags.display.grid[1] + 1
+			for x = 1, #text do
+				_G.tags.display.gpu.set(x+_G.tags.display.grid[2], y, string.sub(text, x, x))
+			end
+		end
+		
+		log.buffer.add({1, "Creating tabs..."})
 		_G.tags.display.tabs = {
 			{
 				"Info", 4,
@@ -220,26 +279,30 @@ function _G.modules.display.init()
 					},
 					size = 16,
 				},
+				init=devInit,
 			},
 			{
 				"Log", 3,
 				nil,
+				init=devInit,
 			},
 			{
 				"Config", 6,
 				nil,
+				init=devInit,
 			},
 			{
 				"Upgrade", 7,
 				nil,
+				init=devInit,
 			},
 			{
 				"Console", 7,
 				nil,
 				init = function()
 					_G.tags.display.nowTabData[1] = ""
-					_G.tags.display.nowTabData[2] = 1
-					_G.tags.display.nowTabData[3] = _G.tags.display.resolution[2] - 2
+					_G.tags.display.nowTabData[2] = _G.tags.display.grid[2]+1
+					_G.tags.display.nowTabData[3] = _G.tags.display.resolution[2] - 5
 					
 					_G.tags.physical.redirectAllToDisplay = true
 					log.buffer.add({1, "Now, physical events will be redirect to display module"})
@@ -249,12 +312,22 @@ function _G.modules.display.init()
 					log.buffer.add({1, "Now, physical events will be don't redirect to display module"})
 				end,
 				process = function(key, user)
+					if not canWriteTab(5, user) then return end
 					if key == "\13" and _G.tags.display.nowTabData[1] then -- ENTER
 						log.buffer.add({2, "[CONSOLE]\n  User: " .. (user or "Unknown") .. "\n  Command: " .. _G.tags.display.nowTabData[1]})
 						
 						local func, code_err = load(_G.tags.display.nowTabData[1])
 						if func then
 							local ok, result = pcall(func)
+							
+							_G.tags.display.gpu.fill(
+								_G.tags.display.grid[2]+1,
+								_G.tags.display.grid[1]+1,
+								_G.tags.display.resolution[1]-_G.tags.display.grid[2]-1,
+								_G.tags.display.resolution[2]-_G.tags.display.grid[1]-8,
+								" "
+							)
+							
 							if ok then
 								log.buffer.add({2, "[CONSOLE] Congrats! Successfully console action"})
 								log.buffer.add({1, "[CONSOLE] Output: " .. (result or "")})
@@ -263,6 +336,25 @@ function _G.modules.display.init()
 							end
 						else
 							log.buffer.add({5, "[CONSOLE] Bad code! " .. (code_err or "")})
+							local result = code_err
+							local ok
+						end
+						
+						if result then
+							ok, result = pcall(tostring, result)
+							if ok then
+								local x = _G.tags.display.grid[2]+1
+								local y = _G.tags.display.grid[1]+1
+								for strNumber = 1, #result do
+									str = string.sub(result, strNumber, strNumber)
+									_G.tags.display.gpu.set(x, y, str)
+									x = x + 1
+									if x > _G.tags.display.resolution[1] then
+										x = _G.tags.display.grid[2]+1
+										y = math.min(_G.tags.display.resolution[2] - 7, y + 1)
+									end
+								end
+							end
 						end
 						
 						for str = 1, #_G.tags.display.nowTabData[1] do
@@ -277,7 +369,7 @@ function _G.modules.display.init()
 						_G.tags.display.nowTabData[1] = ""
 						
 						_G.tags.display.gpu.bitblt()
-					elseif key == "\8" then
+					elseif key == "\8" then -- Backspace
 						if _G.tags.display.nowTabData[1] == "" then return end
 						_G.tags.display.nowTabData[1] = string.sub(_G.tags.display.nowTabData[1], 1, #_G.tags.display.nowTabData[1] - 1)
 						_G.tags.display.nowTabData[2] = _G.tags.display.nowTabData[2] - 1
@@ -294,7 +386,7 @@ function _G.modules.display.init()
 						_G.tags.display.gpu.set(_G.tags.display.nowTabData[2], _G.tags.display.nowTabData[3], key)
 						_G.tags.display.nowTabData[2] = _G.tags.display.nowTabData[2] + 1
 						if _G.tags.display.nowTabData[2] > _G.tags.display.resolution[1] then
-							_G.tags.display.nowTabData[2] = 1
+							_G.tags.display.nowTabData[2] = _G.tags.display.grid[2]+1
 							_G.tags.display.nowTabData[3] = math.min(_G.tags.display.resolution[2], _G.tags.display.nowTabData[3] + 1)
 						end
 						
@@ -309,6 +401,29 @@ function _G.modules.display.init()
 		_G.tags.display.nowTabData = {}
 		
 		createTabLine(1, _G.tags.display.tabs, _G.tags.display.nowTab[1])
+		
+		log.buffer.add({1, "Creating left screen stuff"})
+		writeToLeftStuff(_G.tags.display.grid[1]+1, "APCS State")
+		
+		log.buffer.add({1, "Adding update left screen func to every-cycle actions"})
+		table.insert(
+			_G.cycle_subs,
+			function()
+				if _G.tags.state ~= _G.tags.display.displayedState then
+					_G.tags.display.displayedState = _G.tags.state
+					clearLeftStuff(_G.tags.display.grid[1]+2)
+					writeToLeftStuff(_G.tags.display.grid[1]+2, "  " .. _G.stateToFull())
+					
+					if _G.tags.display.depth >= 4 and colorForState[_G.tags.state] then
+						local lastBackground = _G.tags.display.gpu.setBackground(colorForState[_G.tags.state])
+						_G.tags.display.gpu.set(2, _G.tags.display.grid[1]+2, " ")
+						_G.tags.display.gpu.setBackground(lastBackground)
+					end
+					
+					_G.tags.display.gpu.bitblt()
+				end
+			end
+		)
 		
 		_G.tags.display.gpu.bitblt()
 		_G.tags.display.inited = true

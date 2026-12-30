@@ -20,4 +20,4 @@
 - Russian README has been removed from [README.md](/README.md) to special file [README-RU.md](/README-RU.md)
 - Now, we have subs mehanic. It should make modules creation more easy
 
-Count of Cup Coffee has been drunk: 8
+Count of Cup Coffee has been drunk: 9
