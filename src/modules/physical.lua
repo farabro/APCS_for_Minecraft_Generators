@@ -75,6 +75,8 @@ local function processAction(actionFunc, state, ...)
 			else
 				keysData[state][4] = computer.uptime()
 			end
+		else
+			actionFunc(state, ...)
 		end
 	else
 		actionFunc(state, ...)
@@ -115,4 +117,6 @@ end
 
 function _G.modules.physical.init()
 	_G.config.physical.su = set_value_for_every_element(_G.config.physical.su, true)
+	
+	_G.sub_to_event("key_up", _G.modules.physical.process_keyboard_act)
 end

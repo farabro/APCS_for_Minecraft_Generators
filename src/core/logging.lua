@@ -157,11 +157,6 @@ if _G.config.logging.enabled then
 			table.insert(init_log_events, {os.time(), 4, "Log devices is not found, but logging is enabled"})
 			
 			_G.config.logging.log_devices[1] = _G.BootFilesystemAddr
-			if _G.config.logging.log_lvl < 2 then
-				_G.config.logging.log_lvl = 2
-				table.insert(init_log_events, {os.time(), 2, "Log lvl has been edited to 2"})
-			end
-			
 			
 			_G.config.logging.log_directory.enabled = true
 			_G.config.logging.log_directory.directories = {"logs"}

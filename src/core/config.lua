@@ -89,6 +89,14 @@ _G.config = {
 		control_port = 4840,
 		controller_port = 4841,
 		
+		heatbeat_servers = {},
+		heatbeat_config = {
+			isHeatbeatCritical = true,
+			
+			default_message = "",
+			default_port = 4840,
+		},
+		
 		authorized_mashines = {},
 		unauthorized_mashines_can = {
 			get_data = false,

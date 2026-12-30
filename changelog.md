@@ -13,8 +13,10 @@
 
 ## Updated
 - update-log.md has been renamed to changelog.md (this file)
+- now if U write log to boot device we don't set minimal log level to INFO level
 - now log event time write 'world time'
 - `doc` directory has been renamed to `docs`
 - Russian README has been removed from [README.md](/README.md) to special file [README-RU.md](/README-RU.md)
+- Now, we have subs mehanic. It should make modules creation more easy
 
-Count of Cup Coffee has been drunk: 7
+Count of Cup Coffee has been drunk: 8

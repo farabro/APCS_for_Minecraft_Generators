@@ -62,6 +62,7 @@ local ok, result = pcall(function()
 	loadfile("/core/tags.lua")(loadfile)
 	loadfile("/core/logging.lua")(loadfile)
 	
+	local start_main
 	local ok, result = pcall(function()
 		_G.log.buffer.add(tmp_log_buffer, true)
 		
@@ -102,6 +103,9 @@ local ok, result = pcall(function()
 		_G.log.buffer.add({1, "Loading modules"})
 		do_dir("/modules")
 		
+		_G.log.buffer.add({1, "Loading main..."})
+		start_main = loadfile("/main.lua")(loadfile)
+		
 		_G.log.buffer.add({1, "Initializing libs"})
 		for APCS_lib in pairs(_G.libs) do
 			if _G.libs[APCS_lib].init then _G.libs[APCS_lib].init() end
@@ -130,8 +134,14 @@ local ok, result = pcall(function()
 		error(_G.parse_error(result))
 	end
 	
+	local shutdown = computer.shutdown
+	function _G.computer.shutdown(...)
+		log.buffer.push()
+		shutdown(...)
+	end
+	
 	_G.tags.state = "O"
-	_G.log.buffer.add({2, "Successfully Initialization. APCS state: Operational (O)"})
+	_G.log.buffer.add({2, "Successfully Kernel Initialization. APCS state: Operational (O). Starting main..."})
 	_G.log.buffer.add({
 		1,
 		"Initialization data"
@@ -139,16 +149,7 @@ local ok, result = pcall(function()
 	})
 	_G.log.buffer.push()
 	
-	local shutdown = computer.shutdown
-	function _G.computer.shutdown(...)
-		log.buffer.push()
-		shutdown(...)
-	end
-	
-	local ok, result = pcall(function()
-		loadfile("/main.lua")(loadfile)
-	end)
-	
+	local ok, result = pcall(start_main)
 	if not ok then
 		computer.beep(1000, 0.2)
 		
@@ -160,7 +161,7 @@ local ok, result = pcall(function()
 				"An error "
 					.. tostring(err[2] == 000 and "" or (" (" .. tostring(err[2]) .. ")"))
 					.. " has been occurred at main cycle"
-					.. tostring(err[2] == 000 and ("\n\t" .. tostring(err[1])) or "")
+					.. tostring(err[2] == 000 and ("\n  " .. tostring(err[1])) or "")
 			}
 		)
 		
