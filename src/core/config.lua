@@ -94,7 +94,7 @@ _G.config = {
 			enabled = false,
 			isHeatbeatCritical = true,
 			
-			default_message = "",
+			default_message = "It's heatbeat!",
 			default_port = 4840,
 		},
 		
