@@ -86,8 +86,11 @@ end
 function _G.modules.physical.process_keyboard_act(event)
 	local key = _G.tags.physical.keyboard.keys[event[4]]
 	if _G.tags.physical.redirectAllToDisplay and not (key and keysData[key][1] == 1) then
-		key = event[3] and string.char(event[3]) or nil
-		if not key then return false end
+		if event[3] then 
+			local ok, nkey = pcall(string.char, event[3])
+			if not ok then return false
+			else key = nkey end
+		else return false end
 		
 		_G.modules.display.redirect(key, event[5])
 		return true

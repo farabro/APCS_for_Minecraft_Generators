@@ -60,7 +60,7 @@ local ok, result = pcall(function()
 	
 	loadfile("/core/config.lua")(loadfile)
 	loadfile("/core/tags.lua")(loadfile)
-	loadfile("/core/logging.lua")(loadfile)
+	_G.log = loadfile("/core/logging.lua")(loadfile)
 	
 	local start_main
 	local ok, result = pcall(function()

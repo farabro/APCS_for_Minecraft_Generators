@@ -155,6 +155,22 @@ local function clearLeftStuff(y)
 	end
 end
 
+local function updateLeftStuff()
+	if _G.tags.state ~= _G.tags.display.displayedState then
+		_G.tags.display.displayedState = _G.tags.state
+		clearLeftStuff(_G.tags.display.grid[1]+2)
+		writeToLeftStuff(_G.tags.display.grid[1]+2, "  " .. _G.stateToFull())
+		
+		if _G.tags.display.depth >= 4 and colorForState[_G.tags.state] then
+			local lastBackground = _G.tags.display.gpu.setBackground(colorForState[_G.tags.state])
+			_G.tags.display.gpu.set(2, _G.tags.display.grid[1]+2, " ")
+			_G.tags.display.gpu.setBackground(lastBackground)
+		end
+		
+		_G.tags.display.gpu.bitblt()
+	end
+end
+
 function _G.modules.display.init()
 	if _G.config.display.enabled then
 		_G.tags.display.gpuAddr = component.list("gpu")()
@@ -279,22 +295,22 @@ function _G.modules.display.init()
 					},
 					size = 16,
 				},
-				init=devInit,
+				init=devInit, -- FIXME: THIS
 			},
 			{
 				"Log", 3,
 				nil,
-				init=devInit,
+				init=devInit, -- FIXME: THIS
 			},
 			{
 				"Config", 6,
 				nil,
-				init=devInit,
+				init=devInit, -- FIXME: THIS
 			},
 			{
 				"Upgrade", 7,
 				nil,
-				init=devInit,
+				init=devInit, -- FIXME: THIS
 			},
 			{
 				"Console", 7,
@@ -303,6 +319,8 @@ function _G.modules.display.init()
 					_G.tags.display.nowTabData[1] = ""
 					_G.tags.display.nowTabData[2] = _G.tags.display.grid[2]+1
 					_G.tags.display.nowTabData[3] = _G.tags.display.resolution[2] - 5
+					_G.tags.display.nowTabData[4] = _G.tags.display.nowTabData[2]
+					_G.tags.display.nowTabData[5] = _G.tags.display.nowTabData[3]
 					
 					_G.tags.physical.redirectAllToDisplay = true
 					log.buffer.add({1, "Now, physical events will be redirect to display module"})
@@ -317,8 +335,9 @@ function _G.modules.display.init()
 						log.buffer.add({2, "[CONSOLE]\n  User: " .. (user or "Unknown") .. "\n  Command: " .. _G.tags.display.nowTabData[1]})
 						
 						local func, code_err = load(_G.tags.display.nowTabData[1])
+						local ok, result
 						if func then
-							local ok, result = pcall(func)
+							ok, result = pcall(func)
 							
 							_G.tags.display.gpu.fill(
 								_G.tags.display.grid[2]+1,
@@ -336,8 +355,7 @@ function _G.modules.display.init()
 							end
 						else
 							log.buffer.add({5, "[CONSOLE] Bad code! " .. (code_err or "")})
-							local result = code_err
-							local ok
+							result = code_err
 						end
 						
 						if result then
@@ -357,15 +375,8 @@ function _G.modules.display.init()
 							end
 						end
 						
-						for str = 1, #_G.tags.display.nowTabData[1] do
-							_G.tags.display.gpu.set(_G.tags.display.nowTabData[2], _G.tags.display.nowTabData[3], " ")
-							_G.tags.display.nowTabData[2] = _G.tags.display.nowTabData[2] - 1
-							if _G.tags.display.nowTabData[2] < 1 then
-								_G.tags.display.nowTabData[2] = _G.tags.display.resolution[1]
-								_G.tags.display.nowTabData[3] = _G.tags.display.nowTabData[3] - 1
-							end
-						end
-						_G.tags.display.gpu.set(_G.tags.display.nowTabData[2], _G.tags.display.nowTabData[3], " ")
+						_G.tags.display.nowTabData[2] = _G.tags.display.nowTabData[4]
+						_G.tags.display.nowTabData[3] = _G.tags.display.nowTabData[5]
 						_G.tags.display.nowTabData[1] = ""
 						
 						_G.tags.display.gpu.bitblt()
@@ -381,6 +392,7 @@ function _G.modules.display.init()
 						
 						_G.tags.display.gpu.bitblt()
 					elseif key ~= "\0" and key then
+						if _G.tags.display.nowTabData[1] == "" then clearPage() end
 						_G.tags.display.nowTabData[1] = _G.tags.display.nowTabData[1] .. key
 						
 						_G.tags.display.gpu.set(_G.tags.display.nowTabData[2], _G.tags.display.nowTabData[3], key)
@@ -401,28 +413,19 @@ function _G.modules.display.init()
 		_G.tags.display.nowTabData = {}
 		
 		createTabLine(1, _G.tags.display.tabs, _G.tags.display.nowTab[1])
+		devInit() -- FIXME: THIS
 		
 		log.buffer.add({1, "Creating left screen stuff"})
 		writeToLeftStuff(_G.tags.display.grid[1]+1, "APCS State")
+		writeToLeftStuff(_G.tags.display.grid[1]+4, "APCS Version")
+		writeToLeftStuff(_G.tags.display.grid[1]+5, "  " .. string.sub(_G.APCSVERSION, 1, 12))
+		
+		updateLeftStuff()
 		
 		log.buffer.add({1, "Adding update left screen func to every-cycle actions"})
 		table.insert(
 			_G.cycle_subs,
-			function()
-				if _G.tags.state ~= _G.tags.display.displayedState then
-					_G.tags.display.displayedState = _G.tags.state
-					clearLeftStuff(_G.tags.display.grid[1]+2)
-					writeToLeftStuff(_G.tags.display.grid[1]+2, "  " .. _G.stateToFull())
-					
-					if _G.tags.display.depth >= 4 and colorForState[_G.tags.state] then
-						local lastBackground = _G.tags.display.gpu.setBackground(colorForState[_G.tags.state])
-						_G.tags.display.gpu.set(2, _G.tags.display.grid[1]+2, " ")
-						_G.tags.display.gpu.setBackground(lastBackground)
-					end
-					
-					_G.tags.display.gpu.bitblt()
-				end
-			end
+			updateLeftStuff
 		)
 		
 		_G.tags.display.gpu.bitblt()

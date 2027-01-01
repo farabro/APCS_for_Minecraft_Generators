@@ -1,5 +1,5 @@
 # RULES
-If you -- contributer; then you should keep this easy rules!  
+If you -- contributor; then you should keep this easy rules!  
 
 ## 👍 Do
 
