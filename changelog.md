@@ -5,6 +5,7 @@
 - Links at docs
 - BUFFER OVERFLOW Bug (#7) (remote module)
 - Problem with random press C or R (#6) (physical module)
+- `_G.log` now is read-only stuff
 
 ## Added
 - `get_data` command to remote module
@@ -20,4 +21,4 @@
 - Russian README has been removed from [README.md](/README.md) to special file [README-RU.md](/README-RU.md)
 - Now, we have subs mehanic. It should make modules creation more easy
 
-Count of Cup Coffee has been drunk: 9
+Count of Cup Coffee has been drunk: 10

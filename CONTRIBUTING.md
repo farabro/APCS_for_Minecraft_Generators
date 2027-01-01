@@ -22,3 +22,19 @@ TESTING BEFORE SEND TO CODE-OWNER REVIEW!
 
 ### Don't create a lot of code without сonsiderations with admins/owner of this repo
 We can disallow your code! Just... Save your time
+
+# BRANCHES
+We don't commit to master/main branch  
+We create a patch in special branch and merge it to master/main after all changes and reviews
+
+## PRs
+You can create PR to master/main, maintainers classify the PR, create & switch new branch with name `version-progress`
+
+For new PR you should create branch with name `pr<No.>`  
+Example: `pr42`
+
+### Maintainer's PRs to master/main
+Must be from branch with name `version-progress` to master/main
+
+PR must have name `v<version>`  
+Example: `v1.2.3`
