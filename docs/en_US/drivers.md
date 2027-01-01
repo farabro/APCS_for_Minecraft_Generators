@@ -31,5 +31,5 @@ We recommend using these within your drivers, as they help ensure compatibility 
 ## init
 init -- optional element of any driver.  
 Must be located in the driver root table (`_G.drivers[driver_type][driver_name].init` or `_G.drivers[driver_name].init`)  
-We assume that in init you will assign [elements and them ext](/doc/en_US/tags.md), I’d like to remind you that you can use [drivers_tools](#drivers_tools)  
+We assume that in init you will assign [elements and them ext](/docs/en_US/tags.md), I’d like to remind you that you can use [drivers_tools](#drivers_tools)  
 Any error in init is critical and will result in a BSoD (even if the settings are configured to "restart on error").  

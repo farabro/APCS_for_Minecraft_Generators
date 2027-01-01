@@ -11,24 +11,17 @@ function _G.parse_error(result)
 end
 
 local ok, result = pcall(function()
-	_G.APCSVERSION = "2.1.0"
+	_G.APCSVERSION = "2.2.0"
 	_G.BootFilesystemAddr = computer.getBootAddress()
 	_G.BootFilesystem = component.proxy(BootFilesystemAddr)
-	_G.gpuAddr = component.list("gpu")()
-	if _G.gpuAddr then
-		_G.gpu = component.proxy(_G.gpuAddr)
-	else
-		_G.gpu = nil
-	end
 	
 	local tmp_log_buffer = {}
 	table.insert(tmp_log_buffer, {
-		computer.uptime(),
+		os.time(),
 		1, 
 		"Device starting..."
 			.. "\n  " .. (computer.getArchitecture() or "Unkown Architecture")
 			.. "\n  RAM " .. (tostring(computer.totalMemory() // 1024) or "Unkown") .. " Kb"
-			.. "\n  GPU " .. (_G.gpuAddr or "hasn't been found")
 	})
 	
 	function _G.copy(uncopied_table)
@@ -47,14 +40,15 @@ local ok, result = pcall(function()
 		return copied_table
 	end
 	
-	function _G.loadfile(file)
-		local handle = assert(BootFilesystem.open(file))
+	function _G.loadfile(file, fs)
+		fs = fs or BootFilesystem
+		local handle = assert(fs.open(file))
 		local buffer = ""
 		repeat
-			local data = BootFilesystem.read(handle, 2048)
+			local data = fs.read(handle, 2048)
 			buffer = buffer .. (data or "")
 		until not data
-		BootFilesystem.close(handle)
+		fs.close(handle)
 		
 		local result, code_error = load(buffer, file)
 		if result then
@@ -66,8 +60,9 @@ local ok, result = pcall(function()
 	
 	loadfile("/core/config.lua")(loadfile)
 	loadfile("/core/tags.lua")(loadfile)
-	loadfile("/core/logging.lua")(loadfile)
+	_G.log = loadfile("/core/logging.lua")(loadfile)
 	
+	local start_main
 	local ok, result = pcall(function()
 		_G.log.buffer.add(tmp_log_buffer, true)
 		
@@ -101,10 +96,15 @@ local ok, result = pcall(function()
 		do_dir("/drivers")
 		
 		_G.log.buffer.add({1, "Loading libs"})
-		do_dir("/libs")
+		for _, file in ipairs(BootFilesystem.list("/libs")) do
+			_G[string.sub(file, -4)] = loadfile("/libs/" .. file)(loadfile)
+		end
 		
 		_G.log.buffer.add({1, "Loading modules"})
 		do_dir("/modules")
+		
+		_G.log.buffer.add({1, "Loading main..."})
+		start_main = loadfile("/main.lua")(loadfile)
 		
 		_G.log.buffer.add({1, "Initializing libs"})
 		for APCS_lib in pairs(_G.libs) do
@@ -130,18 +130,9 @@ local ok, result = pcall(function()
 		end
 	end)
 	if not ok then
-		log.buffer.push()
+		pcall(log.buffer.push)
 		error(_G.parse_error(result))
 	end
-	
-	_G.tags.state = "O"
-	_G.log.buffer.add({2, "Successfully Initialization. APCS state: Operational (O)"})
-	_G.log.buffer.add({
-		1,
-		"Initialization data"
-			.. "\n  Free RAM " .. tostring(computer.freeMemory() // 1024) .. " / " .. tostring(computer.totalMemory() // 1024) .. " Kb"
-	})
-	_G.log.buffer.push()
 	
 	local shutdown = computer.shutdown
 	function _G.computer.shutdown(...)
@@ -149,10 +140,16 @@ local ok, result = pcall(function()
 		shutdown(...)
 	end
 	
-	local ok, result = pcall(function()
-		loadfile("/main.lua")(loadfile)
-	end)
+	_G.tags.state = "O"
+	_G.log.buffer.add({2, "Successfully Kernel Initialization. APCS state: Operational (O). Starting main..."})
+	_G.log.buffer.add({
+		1,
+		"Initialization data"
+			.. "\n  Free RAM " .. tostring(computer.freeMemory() // 1024) .. " / " .. tostring(computer.totalMemory() // 1024) .. " Kb"
+	})
+	_G.log.buffer.push()
 	
+	local ok, result = pcall(start_main)
 	if not ok then
 		computer.beep(1000, 0.2)
 		
@@ -164,7 +161,7 @@ local ok, result = pcall(function()
 				"An error "
 					.. tostring(err[2] == 000 and "" or (" (" .. tostring(err[2]) .. ")"))
 					.. " has been occurred at main cycle"
-					.. tostring(err[2] == 000 and ("\n\t" .. tostring(err[1])) or "")
+					.. tostring(err[2] == 000 and ("\n  " .. tostring(err[1])) or "")
 			}
 		)
 		
@@ -174,7 +171,7 @@ local ok, result = pcall(function()
 			
 			computer.shutdown(true)
 		else
-			_G.log.buffer.push()
+			pcall(_G.log.buffer.push)
 			error({err[1], err[2]})
 		end
 	end

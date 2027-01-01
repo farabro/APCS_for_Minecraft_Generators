@@ -38,12 +38,12 @@
 
 **display** -- display SCADA. Table
 - **enable** -- Should it output info in screen? Bool
-- **lang** -- Lang. Number (lang ID). For en_US must install 1. [About langs](/doc/en_US/lang.md)
+- **lang** -- Lang. Number (lang ID). For en_US must install 1. [About langs](/docs/en_US/lang.md)
 - **display_addr** -- Display Address. String (address). If nil => display set automatically
 
 **physical** -- Physical SCADA (L0). Table
 - **su** -- super users. Table with string value without keys. Write APCS administators nicknames
-- **users_can** -- What user can do. Table. [More about actions](/doc/en_US/physical.md). [More about users](/doc/en_US/users.md)
+- **users_can** -- What user can do. Table. [More about actions](/docs/en_US/physical.md). [More about users](/docs/en_US/users.md)
 	- **set_state** -- set n APCS state. Bool
 	- **reset_state** -- reset n APCS state. Bool. O where for, reset gens in M or E state (need user perm to reset E or M states)
 

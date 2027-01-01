@@ -52,7 +52,7 @@
 - k -- slope coefficient. Number
 - b -- offset from 0 along the y-axis at x = 0. Number
 
-**remote** -- remote module. Table. It's separate module [remote.lua](/src/modules/remote.lua) ([doc](/doc/en_US/remote.md))
+**remote** -- remote module. Table. It's separate module [remote.lua](/src/modules/remote.lua) ([doc](/docs/en_US/remote.md))
 - data_card -- proxy any data_card whose supported [AES enctypting](https://en.wikipedia.org/wiki/Advanced_Encryption_Standard). Proxy-table
 
 ## Gen data ext

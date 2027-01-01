@@ -1,12 +1,12 @@
-_G.log = {
+local log = {
 	buffer={
 		data={{}, 0},
 	},
 }
 
 if _G.config.logging.enabled then
-	function _G.log.set_log_device(numb)
-		if numb > _G.log.count_of_log_devices then
+	function log.set_log_device(numb)
+		if numb > log.count_of_log_devices then
 			return false
 		else
 			local log_device_proxy = component.proxy(_G.config.logging.log_devices[numb])
@@ -29,12 +29,12 @@ if _G.config.logging.enabled then
 				end
 			end
 			
-			_G.log.log_device = {numb, _G.config.logging.log_devices[numb], log_device_proxy}
+			log.log_device = {numb, _G.config.logging.log_devices[numb], log_device_proxy}
 			return true
 		end
 	end
 	
-	function _G.log._parse(data, list_of_events)
+	function log._parse(data, list_of_events)
 		if type(data) ~= "table" or data == {} then return end
 		local result = ""
 		
@@ -50,7 +50,7 @@ if _G.config.logging.enabled then
 		else
 			if data[1] < _G.config.logging.log_lvl then return end
 			result =
-				"[" .. tostring(computer.uptime()) .. "] "
+				"[" .. tostring(os.time()) .. "] "
 				.. "[" .. tostring(_G.config.logging.log_lvls_names[data[1]]) .. "] "
 				.. tostring(data[2]) .. "\n"
 		end
@@ -58,64 +58,69 @@ if _G.config.logging.enabled then
 		return result
 	end
 	
-	function _G.log._write(data)
+	function log._write(data)
 		if type(data) ~= "string" or data == "" then return end
 		
 		local len_of_result = string.len(data)
-		local new_log_size = _G.log.log_size + len_of_result
+		local new_log_size = log.log_size + len_of_result
 		
 		local ok, err = pcall(function()
-			local spaceLeft = _G.log.log_device[3].spaceTotal() - _G.log.log_device[3].spaceUsed()
+			local spaceLeft = log.log_device[3].spaceTotal() - log.log_device[3].spaceUsed()
 			
 			-- Check that we can begin log
 			if (new_log_size > _G.config.logging.max_log_size and _G.config.logging.max_log_size ~= 0) or len_of_result > spaceLeft then
-				if _G.log.count_of_log_devices == _G.log.log_device[1] then
-					_G.log.set_log_device(1)
+				if log.count_of_log_devices == log.log_device[1] then
+					log.set_log_device(1)
 				else
-					_G.log.set_log_device(_G.log.log_device[1]+1)
+					log.set_log_device(log.log_device[1]+1)
 				end
 				
-				_G.log.log_device[3].remove(_G.log.path)
-				_G.log.log_size = 0
+				log.log_device[3].remove(log.path)
+				log.log_size = 0
 			end
 			
 			-- write to a log file
-			local handle = _G.log.log_device[3].open(_G.log.path, 'a')
-			local ok = pcall(_G.log.log_device[3].write, handle, data)
-			_G.log.log_device[3].close(handle)
+			local handle = log.log_device[3].open(log.path, 'a')
+			local ok = pcall(log.log_device[3].write, handle, data)
+			log.log_device[3].close(handle)
 			
-			if ok then _G.log.log_size = new_log_size end -- set new log size (if write was successfully)
+			if ok then log.log_size = new_log_size end -- set new log size (if write was successfully)
 		end)
 		
 		if not ok then
-			data = data .. _G.log._parse({5, "Write log to disk Error: " .. err})
+			data = data .. log._parse({5, "Write log to disk Error: " .. err})
 		end
 		
 		-- send to syslog servers
 		for addr_n in pairs(_G.config.logging.syslog_servers_addrs) do
-			pcall(_G.modules.remote.send, _G.config.logging.syslog_servers_addrs[addr_n][2], data, nil, _G.config.logging.syslog_servers_addrs[addr_n][1])
+			_G.modules.remote.send(
+				_G.config.logging.syslog_servers_addrs[addr_n][2],
+				data,
+				nil,
+				_G.config.logging.syslog_servers_addrs[addr_n][1]
+			)
 		end
 	end
 	
 	-- metatable
 	setmetatable(
-		_G.log,
+		log,
 		{
 			__call = function(_, log_event, list_of_events)
-				_G.log._write(_G.log._parse(log_event, list_of_events))
+				log._write(log._parse(log_event, list_of_events))
 			end,
 		}
 	)
 	
 	setmetatable(
-		_G.log.buffer,
+		log.buffer,
 		{
-			__call = function(...) return _G.log.buffer.data[1] end
+			__call = function(...) return log.buffer.data[1] end
 		}
 	)
 	
-	function _G.log.buffer.add(log_event, list_of_events)
-		if type(log_event) ~= "table" or log_event == {} then return end
+	function log.buffer.add(log_event, list_of_events)
+		if type(log_event) ~= "table" or log_event == {} then return false, "log event isn't table" end
 		
 		if list_of_events then
 			local count_of_log_events = #log_event
@@ -124,28 +129,29 @@ if _G.config.logging.enabled then
 				if log_event[event][2] < _G.config.logging.log_lvl then
 					losted_events = losted_events + 1
 				else
-					_G.log.buffer.data[1][_G.log.buffer.data[2]+event-losted_events] = log_event[event]
+					log.buffer.data[1][log.buffer.data[2]+event-losted_events] = log_event[event]
 				end
 			end
-			_G.log.buffer.data[2] = _G.log.buffer.data[2]+count_of_log_events-losted_events
+			log.buffer.data[2] = log.buffer.data[2]+count_of_log_events-losted_events
 		else
-			if log_event[1] < _G.config.logging.log_lvl then return end
+			if log_event[1] < _G.config.logging.log_lvl then return false end
 			log_event = {
-				computer.uptime(),
+				os.time(),
 				log_event[1],
 				log_event[2],
 			}
-			table.insert(_G.log.buffer.data[1], log_event)
+			table.insert(log.buffer.data[1], log_event)
 		end
 	end
 	
-	function _G.log.buffer.push()
-		if _G.log.buffer() == {} then return end
-		log(_G.log.buffer(), true)
-		_G.log.buffer.data = {{}, 0}
+	function log.buffer.push()
+		local buffer = log.buffer()
+		if buffer == {} then return end
+		log(buffer, true)
+		log.buffer.data = {{}, 0}
 	end
 	
-	function _G.log.init()
+	function log.init()
 		local init_log_events = {}
 		
 		-- config check
@@ -153,21 +159,16 @@ if _G.config.logging.enabled then
 		
 		-- check that we have log device
 		if not _G.config.logging.log_devices[1] then
-			table.insert(init_log_events, {computer.uptime(), 4, "Log devices is not found, but logging is enabled"})
+			table.insert(init_log_events, {os.time(), 4, "Log devices is not found, but logging is enabled"})
 			
 			_G.config.logging.log_devices[1] = _G.BootFilesystemAddr
-			if _G.config.logging.log_lvl < 2 then
-				_G.config.logging.log_lvl = 2
-				table.insert(init_log_events, {computer.uptime(), 2, "Log lvl has been edited to 2"})
-			end
-			
 			
 			_G.config.logging.log_directory.enabled = true
 			_G.config.logging.log_directory.directories = {"logs"}
 			
 			_G.config.logging.log_name = "reserve.log"
 			
-			table.insert(init_log_events, {computer.uptime(), 3, "We will use boot device for logging"})
+			table.insert(init_log_events, {os.time(), 3, "We will use boot device for logging"})
 		end
 		
 		-- set log path
@@ -177,35 +178,73 @@ if _G.config.logging.enabled then
 			for _, directory in ipairs(_G.config.logging.log_directory.directories) do
 				path = path .. "/" .. directory
 			end
-			_G.log.path = path .. "/" .. _G.config.logging.log_name
+			log.path = path .. "/" .. _G.config.logging.log_name
 		else
-			_G.log.path = "/" .. _G.config.logging.log_name
+			log.path = "/" .. _G.config.logging.log_name
 		end
 		
 		-- set log device
-		_G.log.count_of_log_devices = #_G.config.logging.log_devices
-		_G.log.set_log_device(1)
-		_G.log.log_size = _G.log.log_device[3].size(_G.log.path) -- if file isn't exists will be return 0, but we set 0 if file isn't exists or an error was occurred anyway
+		log.count_of_log_devices = #_G.config.logging.log_devices
+		log.set_log_device(1)
+		log.log_size = log.log_device[3].size(log.path) -- if file isn't exists will be return 0, but we set 0 if file isn't exists or an error was occurred anyway
 		
 		log.buffer.add(init_log_events, true)
 	end
 	
-	_G.log.init()
+	log.init()
 else
 	-- metatables for disenabled logging
 	
 	setmetatable(
-		_G.log,
+		log,
 		{
 			__call = function(...) end,
 		}
 	)
 	
 	setmetatable(
-		_G.log.buffer,
+		log.buffer,
 		{
 			__index = function(...) return function(...) end end,
 			__call = function(...) end,
 		}
 	)
 end
+
+-- Let's do log table read-only table!
+
+local readonly_log = {}
+
+local function readonly__index(tbl, key)
+	local sub = tbl[key]
+	
+	if type(sub) == "table" then
+		local readonly_tbl_subtable = {}
+		setmetatable(
+			readonly_tbl_subtable,
+			{
+				__call = function(_, ...) sub(...) end,
+				__index = function(_, key) return readonly__index(sub, key) end,
+				__newindex = function(_, sub_key, sub_value)
+					log.buffer.add({4, "Attempt to edit log read-only subtable!\n  Key: " .. sub_key .. "\n  Value: " .. sub_value})
+					log.buffer.push()
+				end,
+			}
+		)
+		
+		return readonly_tbl_subtable
+	else
+		return sub
+	end
+end
+
+setmetatable(
+	readonly_log,
+	{
+		__index = function(_, key) return readonly__index(log, key) end,
+		__call = function(_, ...) log(...) end,
+		__newindex = function(_, key, value) log.buffer.add({4, "Attempt to edit log read-only table!\n  Key: " .. tostring(key) .. "\n  Value: " .. tostring(value)}) log.buffer.push() end,
+	}
+)
+
+return readonly_log

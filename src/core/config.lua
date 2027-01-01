@@ -47,10 +47,21 @@ _G.config = {
 	-- SCADA
 	
 	
-	display = { -- Not currently in use. Soon™
+	display = { -- IN DEV. Soon™
 		enabled = false,
 		lang = 1,
-		display_addr = nil,
+		screen_addr = nil,
+		resolution = "max",
+		
+		users_can = {
+			log = {
+				read = false,
+			},
+			config = {
+				read = false,
+				write = false,
+			},
+		},
 	},
 	
 	physical = {
@@ -77,6 +88,15 @@ _G.config = {
 		
 		control_port = 4840,
 		controller_port = 4841,
+		
+		heatbeat_servers = {},
+		heatbeat_config = {
+			enabled = false,
+			isHeatbeatCritical = true,
+			
+			default_message = "It's heatbeat!",
+			default_port = 4840,
+		},
 		
 		authorized_mashines = {},
 		unauthorized_mashines_can = {
